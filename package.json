@@ -1,0 +1,16 @@
+{
+  "name": "bluff-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A real-time multiplayer Bluff card game.",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

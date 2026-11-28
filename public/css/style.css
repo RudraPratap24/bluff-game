@@ -1,0 +1,143 @@
+:root{--bg:#08100f;--panel:#101d1a;--felt:#123b32;--felt2:#0e2e28;--gold:#e5b85c;--text:#f4f0e5;--muted:#91a19a;--line:#29423b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 20%,#19352d 0,#08100f 52%);color:var(--text);font:15px "DM Sans",sans-serif;min-height:100vh}button,input,select{font:inherit}button{border:0;cursor:pointer;border-radius:8px;padding:13px 20px;font-weight:700;background:var(--gold);color:#182018;transition:.2s transform,.2s filter}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.text-btn,.back{background:none;color:var(--muted);padding:8px}.screen{display:none;min-height:100vh}.screen.active{display:flex}.screen:not(.game-shell){align-items:center;justify-content:center;flex-direction:column;padding:24px}.eyebrow{letter-spacing:3px;color:var(--gold);font-size:11px;font-weight:700}.tagline{font-size:18px;color:var(--muted);margin:0 0 36px}.landing h1{font:800 clamp(70px,13vw,150px) "Playfair Display",serif;letter-spacing:-7px;margin:12px 0}.landing h1 span,.brand span{color:var(--gold)}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}.panel{width:min(440px,100%);margin:auto}.panel h2{font:800 42px "Playfair Display",serif;margin:14px 0 4px}.muted{color:var(--muted)}form{background:rgba(16,29,26,.8);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:22px;display:grid;gap:16px}label{display:grid;gap:7px;color:var(--muted);font-size:13px}input,select{background:#091411;color:var(--text);border:1px solid var(--line);padding:13px;border-radius:7px;outline:none}input:focus{border-color:var(--gold)}.ambient-card{position:fixed;opacity:.08;font:800 170px "Playfair Display";transform:rotate(-18deg)}.card-a{left:8%;top:12%}.card-k{right:10%;bottom:12%;transform:rotate(18deg)}.game-shell{display:block;padding:18px 4vw}header{display:flex;align-items:center;justify-content:space-between;max-width:1300px;margin:auto}.brand{font:800 25px "Playfair Display"}.room-pill,.game-meta{color:var(--muted);background:#10201c;padding:8px 12px;border-radius:8px;font-size:12px}.room-pill b{color:var(--gold);letter-spacing:2px;margin:0 8px}.room-pill button{padding:5px 8px;font-size:11px}.lobby-card{max-width:620px;margin:10vh auto;background:rgba(16,29,26,.88);border:1px solid var(--line);padding:34px;border-radius:18px}.lobby-card h2{font:800 42px "Playfair Display";margin:10px 0}.players{display:grid;gap:10px;margin:28px 0}.player-row{display:flex;justify-content:space-between;align-items:center;background:#0b1714;padding:14px;border-radius:10px}.player-row small{color:var(--muted)}.ready{color:#8ed6a4}.lobby-actions{display:flex;justify-content:space-between;gap:12px}.lobby-actions button:last-child{margin-left:auto}.room-pill button{background:transparent;color:var(--gold)}#table{max-width:1300px;margin:24px auto;min-height:650px;position:relative}.felt{position:absolute;inset:70px 16% 150px;border-radius:50%;background:radial-gradient(circle,#1d5949,#0d322a);border:10px solid #14221e;box-shadow:0 0 0 2px #3a5549,0 20px 70px #0008;display:grid;place-items:center}.pile{text-align:center}.pile-count{font:800 52px "Playfair Display";color:var(--gold)}.pile-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:2px}.declared{font-size:22px;margin-top:18px}.opponents{display:flex;justify-content:center;gap:12px;position:relative;z-index:2}.opponent{padding:12px 16px;background:#10201cdd;border:1px solid var(--line);border-radius:10px;min-width:120px}.opponent.turn{border-color:var(--gold);box-shadow:0 0 18px #e5b85c55}.opponent small{display:block;color:var(--muted);margin-top:5px}.table-bottom{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:end}.hand{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;min-height:120px}.card{width:53px;height:76px;background:#f7f2e7;color:#1b2924;border-radius:7px;border:2px solid #fff;display:grid;place-items:center;font-weight:700;box-shadow:0 3px 8px #0006;transition:.2s transform}.card.red{color:#a5363c}.card.selected{transform:translateY(-15px);border-color:var(--gold);box-shadow:0 0 15px #e5b85c}.controls{background:#10201c;padding:14px;border-radius:12px;border:1px solid var(--line)}.status{min-height:28px;color:var(--muted);font-size:13px;margin-bottom:8px}.rank-picker{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.rank-picker button{padding:7px 9px;background:#1d3931;color:var(--text);font-size:12px}.challenge-box{position:absolute;bottom:15%;background:#10201cee;padding:12px;border-radius:10px;display:flex;gap:8px}.challenge-box button{padding:9px 12px}.activity{max-width:1300px;margin:12px auto;color:var(--muted);font-size:12px}.activity h3{color:var(--text);font-size:13px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e5b85c;color:#17221b;padding:12px 18px;border-radius:8px;display:none;font-weight:700}.toast.show{display:block}@media(max-width:700px){.game-shell{padding:14px}.felt{inset:80px 2% 220px}.table-bottom{grid-template-columns:1fr;bottom:0}.controls{order:-1}.card{width:42px;height:62px;font-size:12px}.opponents{overflow:auto;justify-content:flex-start}.opponent{min-width:105px}.lobby-card{margin-top:15vh;padding:22px}.landing h1{letter-spacing:-4px}}
+.challenge-box:empty{display:none!important}.challenge-box button{padding:9px 12px}.activity{max-width:1300px;margin:12px auto;color:var(--muted);font-size:12px}.activity h3{color:var(--text);font-size:13px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e5b85c;color:#17221b;padding:12px 18px;border-radius:8px;display:none;font-weight:700}.toast.show{display:block}@media(max-width:700px){.game-shell{padding:14px}.felt{inset:80px 2% 220px}.table-bottom{grid-template-columns:1fr;bottom:0}.controls{order:-1}.card{width:42px;height:62px;font-size:12px}.opponents{overflow:auto;justify-content:flex-start}.opponent{min-width:105px}.lobby-card{margin-top:15vh;padding:22px}.landing h1{letter-spacing:-4px}}
+
+/* Full-screen table layout */
+#game.game-shell{height:100vh;min-height:100vh;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 45%,#16483b 0,#08100f 68%)}
+#game .game-header{height:58px;padding:0 28px;max-width:none;position:relative;z-index:10}
+.game-room-name{font:700 20px "Playfair Display",serif;color:var(--text)}
+#game #table{height:calc(100vh - 58px);min-height:0;max-width:none;margin:0;position:relative}
+#game .felt{inset:8vh 13vw 26vh;border-width:9px}
+#game .opponents{position:absolute;inset:0;display:block;z-index:3;pointer-events:none}
+#game .opponent{position:absolute;width:135px;min-width:0;text-align:center;padding:11px 8px;transform:translate(-50%,-50%);pointer-events:auto}
+#game .table-bottom{position:absolute;bottom:0;left:0;right:0;display:block;z-index:5}
+#game .hand{min-height:150px;padding:24px 7vw 13px;gap:0;align-items:flex-end;justify-content:center}
+#game .card{width:68px;height:96px;margin-left:-13px;font-size:16px;position:relative}
+#game .card:first-child{margin-left:0}
+#game .card:hover{transform:translateY(-12px) rotate(0deg);z-index:2}
+#game .card.selected{transform:translateY(-22px);z-index:3}
+#game .controls{position:absolute;right:28px;bottom:18px;width:255px;background:#10201ce8}
+#game .turn-label{color:var(--gold);font-weight:700;margin-bottom:4px}
+#game .challenge-box{bottom:29%;z-index:8}
+#game .felt .challenge-box{left:50%;transform:translateX(-50%);bottom:8%;white-space:nowrap;flex-direction:column;align-items:center}
+#game .activity{display:none}
+@media(max-width:700px){
+  #game .game-header{height:48px;padding:0 16px}
+  #game #table{height:calc(100vh - 48px)}
+  #game .felt{inset:10vh 2vw 31vh}
+  #game .opponent{width:105px;font-size:12px}
+  #game .hand{min-height:126px;padding:16px 3px 7px}
+  #game .card{width:47px;height:69px;margin-left:-17px;font-size:12px}
+  #game .controls{right:8px;bottom:84px;width:225px;padding:9px}
+  #game .rank-picker button{padding:5px 7px}
+  #game .challenge-box{bottom:28%}
+  #game .felt .challenge-box{bottom:5%;white-space:normal;width:min(94%,330px)}
+}
+
+/* Keep the active table entirely inside the viewport. */
+html:has(body.game-started), body.game-started{overflow:hidden;width:100%;height:100%;overscroll-behavior:none}
+body.game-started .ambient-card{display:none}
+body.game-started #lobby{display:none!important}
+body.game-started #game{display:block!important}
+body.game-started #game{width:100vw;max-width:100vw}
+body.game-started #game #table{width:100%;height:calc(100vh - 58px);overflow:visible}
+body.game-started #game .felt{inset:7vh 18vw 25vh}
+body.game-started #game .table-bottom{position:fixed;left:0;right:0;bottom:0;height:150px;display:block;pointer-events:none}
+body.game-started #game .hand{position:absolute;left:0;right:0;bottom:0;height:135px;min-height:0;padding:24px 300px 10px 24px;overflow:visible;pointer-events:auto}
+body.game-started #game .controls{bottom:18px;pointer-events:auto}
+body.game-started #game .activity{display:none}
+@media(max-width:700px){
+  body.game-started #game #table{height:calc(100vh - 48px)}
+  body.game-started #game .felt{inset:9vh 7vw 34vh}
+  body.game-started #game .table-bottom{height:145px}
+  body.game-started #game .hand{height:122px;padding:20px 4px 5px}
+  body.game-started #game .controls{right:8px;bottom:145px;width:220px}
+}
+
+/* The pile counter is informational text, not a panel. */
+#game .pile,
+#game .pile-count,
+#game .pile-label{
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  outline:0;
+}
+#game .pile{
+  min-width:0;
+  padding:0;
+}
+#game .pile-count{
+  display:block;
+  line-height:1;
+}
+
+#game .self-player{position:absolute;left:28px;bottom:118px;z-index:7;display:flex;flex-direction:column;gap:4px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#10201ce8;color:var(--text)}
+#game .self-player small{color:var(--muted)}
+.reveal-overlay{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;min-width:250px;padding:18px 22px;background:#0b1915f2;border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 40px #0009;animation:reveal-pop .35s ease-out}
+.reveal-overlay:empty{display:none!important}
+.reveal-title{font:800 22px "Playfair Display",serif;color:var(--gold);letter-spacing:1px}
+.reveal-cards{display:flex;justify-content:center;gap:6px}
+.reveal-card{display:grid;place-items:center;width:45px;height:62px;border-radius:6px;background:#f7f2e7;color:#1b2924;font-weight:700;animation:reveal-card .45s ease-out both}
+.reveal-card.red{color:#a5363c}
+.reveal-result{color:var(--text);font-size:13px}
+.transfer-arrow{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1px;animation:transfer-pulse .8s ease-in-out infinite alternate}
+@keyframes reveal-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes reveal-card{from{opacity:0;transform:translateY(25px) rotate(8deg)}to{opacity:1;transform:translateY(0) rotate(0)}}
+.challenge-heading{color:var(--text);font-weight:700;text-align:center}
+.challenge-actions{display:flex;gap:8px}
+.challenge-actions button{font-size:11px;padding:11px 12px}
+.challenge-actions #call{background:#d85b53;color:#fff;animation:challenge-pulse 1.1s ease-in-out infinite}
+.challenge-timer{color:var(--muted);font-size:11px;text-align:center}
+.game-actions{display:flex;gap:7px;align-items:center}
+.game-actions .primary{flex:1}
+.skip-button{padding:10px 11px;background:#1d3931;color:var(--text);font-size:12px}
+.round-announcement{position:absolute;z-index:11;left:50%;top:24%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;color:var(--text);pointer-events:none}
+.round-announcement b{font:800 25px "Playfair Display",serif;color:var(--gold);animation:round-clear-pop .5s ease-out}
+.round-announcement span{font-size:12px;color:var(--muted)}
+.discard-flight{color:var(--gold);letter-spacing:16px;animation:discard-flight 1.1s ease-out both}
+.throw-animation{position:absolute;z-index:10;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--gold);pointer-events:none}
+.flying-cards{display:flex;height:70px}
+.flying-cards span{font-size:42px;display:block;animation:card-throw .85s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index) * 90ms);filter:drop-shadow(0 5px 5px #0008)}
+@keyframes transfer-pulse{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:translateY(-3px)}}
+@keyframes challenge-pulse{0%,100%{box-shadow:0 0 0 0 #d85b5380}50%{box-shadow:0 0 0 8px #d85b5300}}
+@keyframes round-clear-pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes discard-flight{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-80px) scale(.3)}}
+@keyframes card-throw{from{opacity:0;transform:translate(0,120px) rotate(25deg) scale(.5)}60%{opacity:1}to{opacity:1;transform:translate(calc((var(--card-index) - 1) * 28px),0) rotate(calc((var(--card-index) - 1) * 8deg)) scale(1)}}
+#game .card{animation:none;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+@media(max-width:700px){
+  #game .self-player{left:8px;bottom:116px;font-size:12px;padding:7px 9px}
+  .reveal-overlay{min-width:210px;padding:14px}
+  .reveal-card{width:37px;height:52px;font-size:12px}
+}
+
+/* Motion & life */
+:root{--back:repeating-linear-gradient(45deg,#7a1f2b 0 4px,#8f2a36 4px 8px)}
+.screen.active{animation:screen-in .35s ease both}
+@keyframes screen-in{from{opacity:0}}
+.toast{display:block;z-index:60;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .25s ease,transform .25s ease}
+.toast.show{display:block;opacity:1;transform:translate(-50%,0)}
+.fly-card{position:fixed;z-index:50;width:46px;height:66px;border-radius:6px;background:var(--back);border:2px solid #f7f2e7;box-shadow:0 4px 10px #0007;pointer-events:none;will-change:transform,opacity}
+#game .card{gap:0;align-content:center;line-height:1.05}
+#game .card small{font-size:.9em}
+#game .hand:not(.can-pick) .card{cursor:default}
+#game .hand:not(.can-pick) .card:hover{transform:none}
+#game .card.arrive{animation:card-arrive .38s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes card-arrive{from{opacity:0;transform:translateY(-46px) rotateY(90deg) scale(.7)}to{opacity:1;transform:none}}
+.pile-stack{position:relative;width:52px;height:74px;margin:0 auto 10px}
+.pile-stack i{position:absolute;inset:0;border-radius:6px;background:var(--back);border:2px solid #f7f2e7;box-shadow:0 2px 6px #0006;transform:translateX(var(--x)) rotate(var(--r));animation:pile-land .3s ease-out backwards}
+.pile-stack:empty{border:2px dashed #ffffff22;border-radius:6px}
+@keyframes pile-land{from{opacity:0;transform:translateY(-16px) scale(1.15)}}
+.challenge-timer{width:100%;min-width:180px;height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden;margin-top:4px}
+.challenge-timer i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:challenge-timer linear forwards}
+@keyframes challenge-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.challenge-note{color:var(--muted);font-size:12px;text-align:center}
+#game .opponent.turn,#game .self-player.turn{animation:turn-glow 1.6s ease-in-out infinite}
+#game .opponent.offline{opacity:.5}
+@keyframes turn-glow{0%,100%{box-shadow:0 0 10px #e5b85c44}50%{box-shadow:0 0 22px #e5b85caa}}
+.throw-animation b{animation:round-clear-pop .3s ease-out}
+.player-row em{color:var(--muted);font-style:normal;font-size:12px}
+@media(max-width:700px){.pile-stack{width:38px;height:54px;margin-bottom:6px}.fly-card{width:36px;height:52px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Seats spread on an arc over the table; --cx/--cy (unit circle) are set per opponent in app.js. */
+body.game-started #game .opponent{left:calc(50% + var(--cx) * 39%);top:calc(42% - var(--cy) * 38%)}
+@media(max-width:700px){body.game-started #game .opponent{left:calc(50% + var(--cx) * 34%);top:calc(40% - var(--cy) * 36%);width:92px;padding:8px 4px}}
