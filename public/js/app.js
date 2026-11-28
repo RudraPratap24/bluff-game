@@ -46,6 +46,24 @@ $('join-form').onsubmit = (e) => submit($('join-form'), e, 'join-room');
 $('copy-code').onclick = () => navigator.clipboard?.writeText(room.code).then(() => toast('Room code copied.'));
 $('ready-button').onclick = () => socket.emit('player-ready', !room.players.find((p) => p.id === myId)?.ready);
 $('start-button').onclick = () => socket.emit('start-game');
+function leaveRoom() {
+  socket.emit('leave-room');
+  room = null; state = null; myId = null; selected.clear(); arrivals.clear(); handKey = '';
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+  show('landing');
+}
+$('leave-button').onclick = leaveRoom;
+$('exit-button').onclick = () => {
+  if (state?.phase === 'won' || confirm('Leave this game? Your cards will be discarded and you cannot rejoin.')) leaveRoom();
+};
+// Host-only kick buttons live in the lobby list and on opponent seats.
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-kick]');
+  if (!button) return;
+  const name = room?.players.find((p) => p.id === button.dataset.kick)?.name || 'this player';
+  if (confirm(`Remove ${name} from the room?`)) socket.emit('kick-player', button.dataset.kick);
+});
+socket.on('kicked', (roomName) => { leaveRoom(); toast(`You were removed from ${roomName} by the host.`); });
 
 // Rejoin your seat after a refresh or a dropped connection.
 socket.on('connect', () => {
@@ -58,10 +76,13 @@ socket.on('connect', () => {
   });
 });
 
+function kickButton(id, label = 'Kick') {
+  return room?.hostId === myId && id !== myId ? `<button class="kick" data-kick="${escapeHtml(id)}" title="Remove player" aria-label="Remove player">${label}</button>` : '';
+}
 function renderRoom() {
   const me = room.players.find((p) => p.id === myId);
   $('room-code').textContent = room.code; $('room-name').textContent = room.name;
-  $('players').innerHTML = room.players.map((p) => `<div class="player-row"><span>${escapeHtml(p.name)} ${p.id === room.hostId ? '✦' : ''}${p.id === myId ? ' <em>(you)</em>' : ''}</span><small class="${p.ready ? 'ready' : ''}">${p.ready ? 'READY' : 'NOT READY'} · ${p.online ? 'ONLINE' : 'OFFLINE'}</small></div>`).join('');
+  $('players').innerHTML = room.players.map((p) => `<div class="player-row"><span>${escapeHtml(p.name)} ${p.id === room.hostId ? '✦' : ''}${p.id === myId ? ' <em>(you)</em>' : ''}</span><span class="row-right"><small class="${p.ready ? 'ready' : ''}">${p.ready ? 'READY' : 'NOT READY'} · ${p.online ? 'ONLINE' : 'OFFLINE'}</small>${kickButton(p.id)}</span></div>`).join('');
   $('lobby-message').textContent = room.players.length < 3 ? 'Waiting for at least 3 players to start.' : 'Ready up, then let the host deal.';
   $('ready-button').textContent = me?.ready ? 'I’m ready ✓' : 'Mark ready';
   $('start-button').style.display = room.hostId === myId ? '' : 'none';
@@ -90,7 +111,7 @@ socket.on('game-state', (next) => {
   if (fresh) dealAnimation();
 });
 socket.on('error-message', toast);
-socket.on('round-cleared', () => toast('ROUND CLEARED! Everyone skipped. The center pile has been discarded.'));
+socket.on('round-cleared', (result) => toast(`ROUND CLEARED! The pile was discarded. ${nameOf(result.nextTurnId)} declares the next rank.`));
 socket.on('cards-thrown', (move) => {
   fly(seatEl(move.playerId), pileEl(), move.count, { gap: 70 });
   throwAnimation = move;
@@ -140,7 +161,7 @@ function renderGame() {
   if ($('pile-stack').childElementCount !== stack) $('pile-stack').innerHTML = Array.from({ length: stack }, (_, i) => `<i style="--r:${(i * 37) % 30 - 15}deg;--x:${(i * 13) % 9 - 4}px"></i>`).join('');
   $('turn-label').textContent = state.phase === 'won' ? `${state.winner === myId ? 'You win!' : 'Game over'}` : state.currentTurn === myId ? 'Your turn' : `${nameOf(state.currentTurn)}'s turn`;
   const opponents = state.players.filter((p) => p.id !== myId);
-  $('opponents').innerHTML = opponents.map((p, index) => `<div class="opponent ${p.isTurn ? 'turn' : ''} ${p.online === false ? 'offline' : ''}" data-id="${escapeHtml(p.id)}" style="${seatStyle(index, opponents.length)}"><b>${escapeHtml(p.name)}</b><small>${p.cards} cards ${p.isTurn ? '· TURN' : ''}${p.online === false ? ' · OFFLINE' : ''}</small></div>`).join('');
+  $('opponents').innerHTML = opponents.map((p, index) => `<div class="opponent ${p.isTurn ? 'turn' : ''} ${p.online === false ? 'offline' : ''}" data-id="${escapeHtml(p.id)}" style="${seatStyle(index, opponents.length)}">${kickButton(p.id, '✕')}<b>${escapeHtml(p.name)}</b><small>${p.cards} cards ${p.isTurn ? '· TURN' : ''}${p.online === false ? ' · OFFLINE' : ''}</small></div>`).join('');
   renderHand();
   const picker = $('rank-picker'); picker.innerHTML = myTurn('choosing-rank') ? RANKS.map((r) => `<button data-rank="${r}">${r}</button>`).join('') : '';
   picker.querySelectorAll('[data-rank]').forEach((button) => button.onclick = () => socket.emit('select-rank', { rank: button.dataset.rank, actionId: actionId() }));
@@ -202,7 +223,9 @@ $('hand').onclick = (event) => {
   updatePlayControls();
 };
 function updatePlayControls() {
-  $('status').textContent = myTurn('playing') ? `YOUR TURN · Declared: ${state.declaredRank} | Selected: ${selected.size} card${selected.size === 1 ? '' : 's'}`
+  const offline = state.players.find((p) => p.id === state.currentTurn && p.online === false);
+  $('status').textContent = offline && ['playing', 'choosing-rank'].includes(state.phase) ? `${offline.name} is offline — their turn is skipped after 1 minute.`
+    : myTurn('playing') ? `YOUR TURN · Declared: ${state.declaredRank} | Selected: ${selected.size} card${selected.size === 1 ? '' : 's'}`
     : state.phase === 'challenging' ? `CHALLENGE WINDOW · ${state.lastMove.playerName} played ${state.lastMove.count} card${state.lastMove.count === 1 ? '' : 's'}.`
       : state.phase === 'won' ? 'The table has a winner.'
         : state.phase === 'playing' ? `Declared: ${state.declaredRank}` : myTurn('choosing-rank') ? 'Choose a rank to begin.' : `${nameOf(state.currentTurn)} is choosing a rank.`;

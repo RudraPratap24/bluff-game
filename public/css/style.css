@@ -141,3 +141,8 @@ body.game-started #game .activity{display:none}
 /* Seats spread on an arc over the table; --cx/--cy (unit circle) are set per opponent in app.js. */
 body.game-started #game .opponent{left:calc(50% + var(--cx) * 39%);top:calc(42% - var(--cy) * 38%)}
 @media(max-width:700px){body.game-started #game .opponent{left:calc(50% + var(--cx) * 34%);top:calc(40% - var(--cy) * 36%);width:92px;padding:8px 4px}}
+/* Kick / leave */
+.row-right{display:flex;align-items:center;gap:10px}
+.kick{padding:5px 10px;font-size:11px;background:#d85b53;color:#fff}
+#game .opponent .kick{position:absolute;top:-9px;right:-9px;width:22px;height:22px;padding:0;border-radius:50%;font-size:11px;line-height:22px}
+#game .exit-button{padding:7px 12px;font-size:12px}

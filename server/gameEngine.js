@@ -145,14 +145,38 @@ function skipTurn(game, id, actionId) {
   assertPlayer(game, id);
   if (game.phase !== 'playing' || game.currentTurn !== id) throw new Error('You cannot skip right now.');
   if (game.skipPlayers.has(id)) throw new Error('You have already skipped in this cycle.');
+  return applySkip(game, id);
+}
 
+// Next online player clockwise after `id` (works even when `id` itself is offline).
+function nextActiveAfter(game, id) {
+  const index = game.players.findIndex((item) => item.id === id);
+  for (let k = 1; k < game.players.length; k += 1) {
+    const candidate = game.players[(index + k) % game.players.length];
+    if (candidate.online !== false) return candidate;
+  }
+  return null;
+}
+
+// Pass the turn of a player who has been offline too long. Returns null if nothing changed.
+function skipOfflineTurn(game, id) {
+  if (game.currentTurn !== id || !['playing', 'choosing-rank'].includes(game.phase)) return null;
+  const next = nextActiveAfter(game, id);
+  if (!next) return null;
+  game.history.unshift(`${player(game, id).name} is offline — turn skipped.`);
+  if (game.phase === 'playing') return applySkip(game, id);
+  game.currentTurn = next.id;
+  return { cycleComplete: false, discardedCount: 0, nextTurnId: next.id };
+}
+
+function applySkip(game, id) {
   game.skipPlayers.add(id);
   game.consecutiveSkipCount = game.skipPlayers.size;
   game.lastSkipPlayerId = id;
   game.announcement = null;
 
   const active = activePlayers(game);
-  if (active.length === 1) {
+  if (active.length === 1 && active[0].id === id) {
     game.phase = 'won';
     game.winner = id;
     game.consecutiveSkipCount = 0;
@@ -160,29 +184,69 @@ function skipTurn(game, id, actionId) {
     game.skipPlayers.clear();
     return { cycleComplete: false, discardedCount: 0, nextTurnId: id };
   }
-  const currentIndex = active.findIndex((item) => item.id === id);
-  const nextPlayer = active[(currentIndex + 1) % active.length];
+  const nextPlayer = nextActiveAfter(game, id);
   const cycleComplete = active.length > 1 && active.every((item) => game.skipPlayers.has(item.id));
 
   if (cycleComplete) {
+    // The player who started the skip cycle (first skipper still at the table) declares the next rank.
+    const starterId = [...game.skipPlayers].find((pid) => active.some((item) => item.id === pid)) || nextPlayer.id;
+    const starterName = player(game, starterId).name;
     const discardedCount = game.pile.length;
     if (discardedCount > 0) {
       game.discardedCards.push(...game.pile);
       game.pile = [];
-      game.announcement = {
-        title: 'ROUND CLEARED!',
-        message: 'Everyone skipped. The center pile has been discarded.'
-      };
     }
+    game.announcement = {
+      title: 'ROUND CLEARED!',
+      message: `Everyone skipped.${discardedCount ? ' The center pile has been discarded.' : ''} ${starterName} declares the next rank.`
+    };
+    game.history.unshift(`Round cleared. ${starterName} declares the next rank.`);
     game.consecutiveSkipCount = 0;
     game.lastSkipPlayerId = null;
     game.skipPlayers.clear();
-    game.currentTurn = nextPlayer.id;
-    return { cycleComplete: true, discardedCount, nextTurnId: nextPlayer.id };
+    game.declaredRank = null;
+    game.lastMove = null;
+    game.phase = 'choosing-rank';
+    game.currentTurn = starterId;
+    return { cycleComplete: true, discardedCount, nextTurnId: starterId };
   }
 
   game.currentTurn = nextPlayer.id;
   return { cycleComplete: false, discardedCount: 0, nextTurnId: nextPlayer.id };
+}
+
+// Remove a player mid-game (left or kicked). Their cards are discarded; the last player standing wins.
+function removePlayer(game, id) {
+  const index = game.players.findIndex((item) => item.id === id);
+  if (index === -1) return;
+  const leaving = game.players[index];
+  const next = game.players[(index + 1) % game.players.length];
+  game.discardedCards.push(...game.hands[id]);
+  delete game.hands[id];
+  game.players.splice(index, 1);
+  game.skipPlayers.delete(id);
+  game.history.unshift(`${leaving.name} left the game.`);
+  if (game.phase === 'won') return;
+  if (game.players.length <= 1) {
+    game.phase = 'won';
+    game.winner = game.players[0]?.id || null;
+    game.challenge = null;
+    if (game.winner) game.history.unshift(`${game.players[0].name} is the last player standing and wins!`);
+    return;
+  }
+  if (game.phase === 'challenging' && game.challenge) {
+    if (game.challenge.playerId === id) {
+      // Their play stays in the pile; the next player continues with the same declared rank.
+      game.challenge = null;
+      game.lastMove = null;
+      game.phase = 'playing';
+      game.currentTurn = next.id;
+    } else if (game.challenge.challengerId === id) {
+      game.challenge.challengerId = next.id;
+    }
+  } else if (game.currentTurn === id) {
+    game.currentTurn = next.id;
+  }
 }
 
 function advanceAfterChallenge(game) {
@@ -236,4 +300,4 @@ function publicState(game, viewerId) {
   };
 }
 
-module.exports = { RANKS, createDeck, shuffle, distribute, createGame, selectRank, playCards, resolveChallenge, continueChallenge, skipTurn, advanceAfterChallenge, publicState, useAction };
+module.exports = { RANKS, createDeck, shuffle, distribute, createGame, selectRank, playCards, resolveChallenge, continueChallenge, skipTurn, skipOfflineTurn, removePlayer, advanceAfterChallenge, publicState, useAction };

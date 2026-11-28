@@ -41,6 +41,15 @@ function newSession(room, player) {
   sessions.set(token, { playerId: player.id, roomCode: room.code });
   return token;
 }
+// Remove a player from the room (and the game, if running), drop their session, and pass on host.
+function removeFromRoom(room, playerId) {
+  room.players = room.players.filter((p) => p.id !== playerId);
+  if (room.game) engine.removePlayer(room.game, playerId);
+  for (const [token, session] of sessions) if (session.playerId === playerId) sessions.delete(token);
+  for (const s of io.sockets.sockets.values()) if (s.data.playerId === playerId) { s.leave(room.code); s.data.roomCode = null; }
+  if (room.hostId === playerId) room.hostId = room.players[0]?.id;
+  if (!room.players.length) rooms.delete(room.code); else emitRoom(room);
+}
 function act(socket, fn) {
   const room = getRoom(socket);
   if (!room?.game) return fail(socket, 'No game in progress.');
@@ -109,7 +118,20 @@ io.on('connection', (socket) => {
     }, 4500);
   }));
   socket.on('continue-play', ({ actionId } = {}) => act(socket, (room, me) => { engine.continueChallenge(room.game, me, actionId); emitRoom(room); }));
-  socket.on('rematch', () => { const room = getRoom(socket); if (room?.game?.phase === 'won' && room.hostId === socket.data.playerId) { room.players.forEach((p) => { p.ready = p.id === room.hostId; }); room.game = null; emitRoom(room); } });
+  socket.on('rematch', () => { const room = getRoom(socket); if (room?.game?.phase === 'won' && room.hostId === socket.data.playerId) { room.game = null; room.players.filter((p) => !p.online).forEach((p) => removeFromRoom(room, p.id)); room.players.forEach((p) => { p.ready = p.id === room.hostId; }); emitRoom(room); } });
+  socket.on('kick-player', (targetId) => {
+    const room = getRoom(socket);
+    if (!room || room.hostId !== socket.data.playerId) return fail(socket, 'Only the host can remove players.');
+    if (targetId === socket.data.playerId) return fail(socket, 'Use Leave to exit the room.');
+    const target = room.players.find((p) => p.id === targetId);
+    if (!target) return fail(socket, 'That player is not in this room.');
+    io.to(targetId).emit('kicked', room.name);
+    removeFromRoom(room, targetId);
+  });
+  socket.on('leave-room', () => {
+    const room = getRoom(socket);
+    if (room) removeFromRoom(room, socket.data.playerId);
+  });
   socket.on('disconnect', () => {
     const room = getRoom(socket); if (!room) return;
     const p = room.players.find((item) => item.id === socket.data.playerId);
@@ -118,15 +140,30 @@ io.on('connection', (socket) => {
     setTimeout(() => {
       const current = rooms.get(room.code); if (!current) return;
       const same = current.players.find((item) => item.id === p.id);
-      if (same && !same.online) {
-        current.players = current.players.filter((item) => item.id !== p.id);
-        if (current.hostId === p.id) current.hostId = current.players[0]?.id;
-        if (!current.players.length) rooms.delete(current.code); else emitRoom(current);
-      }
+      if (!same || same.online) return;
+      if (current.players.every((item) => !item.online)) rooms.delete(current.code);
+      else if (!current.game) removeFromRoom(current, p.id); // in a game the seat is kept; see checkOfflineTurn
     }, 30000);
     emitRoom(room);
   });
 });
-setInterval(() => rooms.forEach((room) => { if (room.game && engine.advanceAfterChallenge(room.game)) emitRoom(room); }), 500);
+const OFFLINE_TURN_MS = 60000;
+// Skip the turn of a player who has been offline for a full minute while it is their turn.
+function checkOfflineTurn(room) {
+  const game = room.game;
+  const current = room.players.find((p) => p.id === game.currentTurn);
+  if (!['playing', 'choosing-rank'].includes(game.phase) || current?.online) { room.offlineTurn = null; return false; }
+  if (room.offlineTurn?.id !== game.currentTurn || room.offlineTurn.phase !== game.phase) { room.offlineTurn = { id: game.currentTurn, phase: game.phase, since: Date.now() }; return false; }
+  if (Date.now() - room.offlineTurn.since < OFFLINE_TURN_MS) return false;
+  room.offlineTurn = null;
+  const result = engine.skipOfflineTurn(game, game.currentTurn);
+  if (result?.cycleComplete && result.discardedCount > 0) io.to(room.code).emit('round-cleared', result);
+  return Boolean(result);
+}
+setInterval(() => rooms.forEach((room) => {
+  if (!room.game) return;
+  const advanced = engine.advanceAfterChallenge(room.game);
+  if (checkOfflineTurn(room) || advanced) emitRoom(room);
+}), 500);
 const port = process.env.PORT || 3000;
 server.listen(port, () => console.log(`Bluff is running at http://localhost:${port}`));
